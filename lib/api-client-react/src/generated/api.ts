@@ -5,18 +5,33 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import type {
+  MutationFunction,
   QueryFunction,
   QueryKey,
+  UseMutationOptions,
+  UseMutationResult,
   UseQueryOptions,
   UseQueryResult,
 } from "@tanstack/react-query";
 
-import type { HealthStatus } from "./api.schemas";
+import type {
+  AnalysisHistoryItem,
+  AnalysisResult,
+  AnalyzeRequest,
+  DashboardStats,
+  ErrorResponse,
+  FlaggedItem,
+  GetAnalysisHistoryParams,
+  GetRecentFlagsParams,
+  HealthStatus,
+  SimulateRequest,
+  SimulationResult,
+} from "./api.schemas";
 
 import { customFetch } from "../custom-fetch";
-import type { ErrorType } from "../custom-fetch";
+import type { ErrorType, BodyType } from "../custom-fetch";
 
 type AwaitedInput<T> = PromiseLike<T> | T;
 
@@ -92,6 +107,444 @@ export function useHealthCheck<
   request?: SecondParameter<typeof customFetch>;
 }): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
   const queryOptions = getHealthCheckQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Analyze suspicious input for scam detection
+ */
+export const getAnalyzeInputUrl = () => {
+  return `/api/analyze`;
+};
+
+export const analyzeInput = async (
+  analyzeRequest: AnalyzeRequest,
+  options?: RequestInit,
+): Promise<AnalysisResult> => {
+  return customFetch<AnalysisResult>(getAnalyzeInputUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(analyzeRequest),
+  });
+};
+
+export const getAnalyzeInputMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof analyzeInput>>,
+    TError,
+    { data: BodyType<AnalyzeRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof analyzeInput>>,
+  TError,
+  { data: BodyType<AnalyzeRequest> },
+  TContext
+> => {
+  const mutationKey = ["analyzeInput"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof analyzeInput>>,
+    { data: BodyType<AnalyzeRequest> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return analyzeInput(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type AnalyzeInputMutationResult = NonNullable<
+  Awaited<ReturnType<typeof analyzeInput>>
+>;
+export type AnalyzeInputMutationBody = BodyType<AnalyzeRequest>;
+export type AnalyzeInputMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Analyze suspicious input for scam detection
+ */
+export const useAnalyzeInput = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof analyzeInput>>,
+    TError,
+    { data: BodyType<AnalyzeRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof analyzeInput>>,
+  TError,
+  { data: BodyType<AnalyzeRequest> },
+  TContext
+> => {
+  return useMutation(getAnalyzeInputMutationOptions(options));
+};
+
+/**
+ * @summary Simulate a scam scenario and analyze it
+ */
+export const getSimulateScamUrl = () => {
+  return `/api/analyze/simulate`;
+};
+
+export const simulateScam = async (
+  simulateRequest: SimulateRequest,
+  options?: RequestInit,
+): Promise<SimulationResult> => {
+  return customFetch<SimulationResult>(getSimulateScamUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(simulateRequest),
+  });
+};
+
+export const getSimulateScamMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof simulateScam>>,
+    TError,
+    { data: BodyType<SimulateRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof simulateScam>>,
+  TError,
+  { data: BodyType<SimulateRequest> },
+  TContext
+> => {
+  const mutationKey = ["simulateScam"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof simulateScam>>,
+    { data: BodyType<SimulateRequest> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return simulateScam(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type SimulateScamMutationResult = NonNullable<
+  Awaited<ReturnType<typeof simulateScam>>
+>;
+export type SimulateScamMutationBody = BodyType<SimulateRequest>;
+export type SimulateScamMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Simulate a scam scenario and analyze it
+ */
+export const useSimulateScam = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof simulateScam>>,
+    TError,
+    { data: BodyType<SimulateRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof simulateScam>>,
+  TError,
+  { data: BodyType<SimulateRequest> },
+  TContext
+> => {
+  return useMutation(getSimulateScamMutationOptions(options));
+};
+
+/**
+ * @summary Get recent analysis history
+ */
+export const getGetAnalysisHistoryUrl = (params?: GetAnalysisHistoryParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/analyze/history?${stringifiedParams}`
+    : `/api/analyze/history`;
+};
+
+export const getAnalysisHistory = async (
+  params?: GetAnalysisHistoryParams,
+  options?: RequestInit,
+): Promise<AnalysisHistoryItem[]> => {
+  return customFetch<AnalysisHistoryItem[]>(getGetAnalysisHistoryUrl(params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetAnalysisHistoryQueryKey = (
+  params?: GetAnalysisHistoryParams,
+) => {
+  return [`/api/analyze/history`, ...(params ? [params] : [])] as const;
+};
+
+export const getGetAnalysisHistoryQueryOptions = <
+  TData = Awaited<ReturnType<typeof getAnalysisHistory>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: GetAnalysisHistoryParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getAnalysisHistory>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetAnalysisHistoryQueryKey(params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getAnalysisHistory>>
+  > = ({ signal }) => getAnalysisHistory(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getAnalysisHistory>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetAnalysisHistoryQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getAnalysisHistory>>
+>;
+export type GetAnalysisHistoryQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get recent analysis history
+ */
+
+export function useGetAnalysisHistory<
+  TData = Awaited<ReturnType<typeof getAnalysisHistory>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: GetAnalysisHistoryParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getAnalysisHistory>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetAnalysisHistoryQueryOptions(params, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Get dashboard statistics
+ */
+export const getGetDashboardStatsUrl = () => {
+  return `/api/dashboard/stats`;
+};
+
+export const getDashboardStats = async (
+  options?: RequestInit,
+): Promise<DashboardStats> => {
+  return customFetch<DashboardStats>(getGetDashboardStatsUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetDashboardStatsQueryKey = () => {
+  return [`/api/dashboard/stats`] as const;
+};
+
+export const getGetDashboardStatsQueryOptions = <
+  TData = Awaited<ReturnType<typeof getDashboardStats>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getDashboardStats>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetDashboardStatsQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getDashboardStats>>
+  > = ({ signal }) => getDashboardStats({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getDashboardStats>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetDashboardStatsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getDashboardStats>>
+>;
+export type GetDashboardStatsQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get dashboard statistics
+ */
+
+export function useGetDashboardStats<
+  TData = Awaited<ReturnType<typeof getDashboardStats>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getDashboardStats>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetDashboardStatsQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Get recently flagged examples
+ */
+export const getGetRecentFlagsUrl = (params?: GetRecentFlagsParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/dashboard/recent-flags?${stringifiedParams}`
+    : `/api/dashboard/recent-flags`;
+};
+
+export const getRecentFlags = async (
+  params?: GetRecentFlagsParams,
+  options?: RequestInit,
+): Promise<FlaggedItem[]> => {
+  return customFetch<FlaggedItem[]>(getGetRecentFlagsUrl(params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetRecentFlagsQueryKey = (params?: GetRecentFlagsParams) => {
+  return [`/api/dashboard/recent-flags`, ...(params ? [params] : [])] as const;
+};
+
+export const getGetRecentFlagsQueryOptions = <
+  TData = Awaited<ReturnType<typeof getRecentFlags>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: GetRecentFlagsParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getRecentFlags>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetRecentFlagsQueryKey(params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getRecentFlags>>> = ({
+    signal,
+  }) => getRecentFlags(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getRecentFlags>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetRecentFlagsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getRecentFlags>>
+>;
+export type GetRecentFlagsQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get recently flagged examples
+ */
+
+export function useGetRecentFlags<
+  TData = Awaited<ReturnType<typeof getRecentFlags>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: GetRecentFlagsParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getRecentFlags>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetRecentFlagsQueryOptions(params, options);
 
   const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
     queryKey: QueryKey;

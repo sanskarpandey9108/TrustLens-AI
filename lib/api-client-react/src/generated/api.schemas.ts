@@ -8,3 +8,114 @@
 export interface HealthStatus {
   status: string;
 }
+
+export type AnalyzeRequestType =
+  (typeof AnalyzeRequestType)[keyof typeof AnalyzeRequestType];
+
+export const AnalyzeRequestType = {
+  message: "message",
+  phone: "phone",
+  upi: "upi",
+  url: "url",
+  job: "job",
+} as const;
+
+export interface AnalyzeRequest {
+  type: AnalyzeRequestType;
+  content: string;
+}
+
+export type AnalysisResultRiskLevel =
+  (typeof AnalysisResultRiskLevel)[keyof typeof AnalysisResultRiskLevel];
+
+export const AnalysisResultRiskLevel = {
+  Low: "Low",
+  Medium: "Medium",
+  High: "High",
+} as const;
+
+export interface AnalysisResult {
+  id: number;
+  trust_score: number;
+  risk_level: AnalysisResultRiskLevel;
+  indicators: string[];
+  explanation: string;
+  recommendation: string;
+  input_type: string;
+  content_preview: string;
+  analyzed_at: string;
+}
+
+export type SimulateRequestScenarioType =
+  (typeof SimulateRequestScenarioType)[keyof typeof SimulateRequestScenarioType];
+
+export const SimulateRequestScenarioType = {
+  upi_fraud: "upi_fraud",
+  fake_job: "fake_job",
+  phishing_url: "phishing_url",
+  lottery: "lottery",
+  impersonation: "impersonation",
+} as const;
+
+export interface SimulateRequest {
+  scenario_type: SimulateRequestScenarioType;
+}
+
+export interface SimulationResult {
+  scenario_type: string;
+  scam_content: string;
+  highlighted_phrases: string[];
+  analysis: AnalysisResult;
+}
+
+export interface AnalysisHistoryItem {
+  id: number;
+  input_type: string;
+  content_preview: string;
+  trust_score: number;
+  risk_level: string;
+  analyzed_at: string;
+}
+
+export interface ScamTypeCount {
+  type: string;
+  count: number;
+  percentage: number;
+}
+
+export interface RiskTrendPoint {
+  hour: string;
+  high: number;
+  medium: number;
+  low: number;
+}
+
+export interface DashboardStats {
+  total_scans_today: number;
+  high_risk_detected: number;
+  medium_risk_detected: number;
+  low_risk_detected: number;
+  scam_type_distribution: ScamTypeCount[];
+  risk_trend: RiskTrendPoint[];
+}
+
+export interface FlaggedItem {
+  id: number;
+  input_type: string;
+  content_preview: string;
+  trust_score: number;
+  risk_level: string;
+  analyzed_at: string;
+}
+
+export interface ErrorResponse {
+  error: string;
+}
+
+export type GetAnalysisHistoryParams = {
+  limit?: number;
+};
+
+export type GetRecentFlagsParams = {
+  limit?: number;
+};

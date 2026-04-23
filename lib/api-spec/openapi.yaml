@@ -10,6 +10,10 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: analyze
+    description: Scam and trust analysis
+  - name: dashboard
+    description: Trust intelligence dashboard
 paths:
   /healthz:
     get:
@@ -24,6 +28,106 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /analyze:
+    post:
+      operationId: analyzeInput
+      tags: [analyze]
+      summary: Analyze suspicious input for scam detection
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AnalyzeRequest"
+      responses:
+        "200":
+          description: Analysis result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnalysisResult"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /analyze/simulate:
+    post:
+      operationId: simulateScam
+      tags: [analyze]
+      summary: Simulate a scam scenario and analyze it
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SimulateRequest"
+      responses:
+        "200":
+          description: Simulated scam analysis
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SimulationResult"
+
+  /analyze/history:
+    get:
+      operationId: getAnalysisHistory
+      tags: [analyze]
+      summary: Get recent analysis history
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 10
+      responses:
+        "200":
+          description: List of recent analyses
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AnalysisHistoryItem"
+
+  /dashboard/stats:
+    get:
+      operationId: getDashboardStats
+      tags: [dashboard]
+      summary: Get dashboard statistics
+      responses:
+        "200":
+          description: Dashboard statistics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardStats"
+
+  /dashboard/recent-flags:
+    get:
+      operationId: getRecentFlags
+      tags: [dashboard]
+      summary: Get recently flagged examples
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 5
+      responses:
+        "200":
+          description: Recently flagged items
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/FlaggedItem"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +138,189 @@ components:
       required:
         - status
 
+    AnalyzeRequest:
+      type: object
+      properties:
+        type:
+          type: string
+          enum: [message, phone, upi, url, job]
+        content:
+          type: string
+      required:
+        - type
+        - content
+
+    AnalysisResult:
+      type: object
+      properties:
+        id:
+          type: integer
+        trust_score:
+          type: integer
+        risk_level:
+          type: string
+          enum: [Low, Medium, High]
+        indicators:
+          type: array
+          items:
+            type: string
+        explanation:
+          type: string
+        recommendation:
+          type: string
+        input_type:
+          type: string
+        content_preview:
+          type: string
+        analyzed_at:
+          type: string
+      required:
+        - id
+        - trust_score
+        - risk_level
+        - indicators
+        - explanation
+        - recommendation
+        - input_type
+        - content_preview
+        - analyzed_at
+
+    SimulateRequest:
+      type: object
+      properties:
+        scenario_type:
+          type: string
+          enum: [upi_fraud, fake_job, phishing_url, lottery, impersonation]
+      required:
+        - scenario_type
+
+    SimulationResult:
+      type: object
+      properties:
+        scenario_type:
+          type: string
+        scam_content:
+          type: string
+        highlighted_phrases:
+          type: array
+          items:
+            type: string
+        analysis:
+          $ref: "#/components/schemas/AnalysisResult"
+      required:
+        - scenario_type
+        - scam_content
+        - highlighted_phrases
+        - analysis
+
+    AnalysisHistoryItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        input_type:
+          type: string
+        content_preview:
+          type: string
+        trust_score:
+          type: integer
+        risk_level:
+          type: string
+        analyzed_at:
+          type: string
+      required:
+        - id
+        - input_type
+        - content_preview
+        - trust_score
+        - risk_level
+        - analyzed_at
+
+    DashboardStats:
+      type: object
+      properties:
+        total_scans_today:
+          type: integer
+        high_risk_detected:
+          type: integer
+        medium_risk_detected:
+          type: integer
+        low_risk_detected:
+          type: integer
+        scam_type_distribution:
+          type: array
+          items:
+            $ref: "#/components/schemas/ScamTypeCount"
+        risk_trend:
+          type: array
+          items:
+            $ref: "#/components/schemas/RiskTrendPoint"
+      required:
+        - total_scans_today
+        - high_risk_detected
+        - medium_risk_detected
+        - low_risk_detected
+        - scam_type_distribution
+        - risk_trend
+
+    ScamTypeCount:
+      type: object
+      properties:
+        type:
+          type: string
+        count:
+          type: integer
+        percentage:
+          type: number
+      required:
+        - type
+        - count
+        - percentage
+
+    RiskTrendPoint:
+      type: object
+      properties:
+        hour:
+          type: string
+        high:
+          type: integer
+        medium:
+          type: integer
+        low:
+          type: integer
+      required:
+        - hour
+        - high
+        - medium
+        - low
+
+    FlaggedItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        input_type:
+          type: string
+        content_preview:
+          type: string
+        trust_score:
+          type: integer
+        risk_level:
+          type: string
+        analyzed_at:
+          type: string
+      required:
+        - id
+        - input_type
+        - content_preview
+        - trust_score
+        - risk_level
+        - analyzed_at
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error

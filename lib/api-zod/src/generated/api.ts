@@ -14,3 +14,118 @@ import * as zod from "zod";
 export const HealthCheckResponse = zod.object({
   status: zod.string(),
 });
+
+/**
+ * @summary Analyze suspicious input for scam detection
+ */
+export const AnalyzeInputBody = zod.object({
+  type: zod.enum(["message", "phone", "upi", "url", "job"]),
+  content: zod.string(),
+});
+
+export const AnalyzeInputResponse = zod.object({
+  id: zod.number(),
+  trust_score: zod.number(),
+  risk_level: zod.enum(["Low", "Medium", "High"]),
+  indicators: zod.array(zod.string()),
+  explanation: zod.string(),
+  recommendation: zod.string(),
+  input_type: zod.string(),
+  content_preview: zod.string(),
+  analyzed_at: zod.string(),
+});
+
+/**
+ * @summary Simulate a scam scenario and analyze it
+ */
+export const SimulateScamBody = zod.object({
+  scenario_type: zod.enum([
+    "upi_fraud",
+    "fake_job",
+    "phishing_url",
+    "lottery",
+    "impersonation",
+  ]),
+});
+
+export const SimulateScamResponse = zod.object({
+  scenario_type: zod.string(),
+  scam_content: zod.string(),
+  highlighted_phrases: zod.array(zod.string()),
+  analysis: zod.object({
+    id: zod.number(),
+    trust_score: zod.number(),
+    risk_level: zod.enum(["Low", "Medium", "High"]),
+    indicators: zod.array(zod.string()),
+    explanation: zod.string(),
+    recommendation: zod.string(),
+    input_type: zod.string(),
+    content_preview: zod.string(),
+    analyzed_at: zod.string(),
+  }),
+});
+
+/**
+ * @summary Get recent analysis history
+ */
+export const getAnalysisHistoryQueryLimitDefault = 10;
+
+export const GetAnalysisHistoryQueryParams = zod.object({
+  limit: zod.coerce.number().default(getAnalysisHistoryQueryLimitDefault),
+});
+
+export const GetAnalysisHistoryResponseItem = zod.object({
+  id: zod.number(),
+  input_type: zod.string(),
+  content_preview: zod.string(),
+  trust_score: zod.number(),
+  risk_level: zod.string(),
+  analyzed_at: zod.string(),
+});
+export const GetAnalysisHistoryResponse = zod.array(
+  GetAnalysisHistoryResponseItem,
+);
+
+/**
+ * @summary Get dashboard statistics
+ */
+export const GetDashboardStatsResponse = zod.object({
+  total_scans_today: zod.number(),
+  high_risk_detected: zod.number(),
+  medium_risk_detected: zod.number(),
+  low_risk_detected: zod.number(),
+  scam_type_distribution: zod.array(
+    zod.object({
+      type: zod.string(),
+      count: zod.number(),
+      percentage: zod.number(),
+    }),
+  ),
+  risk_trend: zod.array(
+    zod.object({
+      hour: zod.string(),
+      high: zod.number(),
+      medium: zod.number(),
+      low: zod.number(),
+    }),
+  ),
+});
+
+/**
+ * @summary Get recently flagged examples
+ */
+export const getRecentFlagsQueryLimitDefault = 5;
+
+export const GetRecentFlagsQueryParams = zod.object({
+  limit: zod.coerce.number().default(getRecentFlagsQueryLimitDefault),
+});
+
+export const GetRecentFlagsResponseItem = zod.object({
+  id: zod.number(),
+  input_type: zod.string(),
+  content_preview: zod.string(),
+  trust_score: zod.number(),
+  risk_level: zod.string(),
+  analyzed_at: zod.string(),
+});
+export const GetRecentFlagsResponse = zod.array(GetRecentFlagsResponseItem);

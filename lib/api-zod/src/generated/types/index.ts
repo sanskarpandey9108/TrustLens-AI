@@ -6,4 +6,19 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from "./analysisHistoryItem";
+export * from "./analysisResult";
+export * from "./analysisResultRiskLevel";
+export * from "./analyzeRequest";
+export * from "./analyzeRequestType";
+export * from "./dashboardStats";
+export * from "./errorResponse";
+export * from "./flaggedItem";
+export * from "./getAnalysisHistoryParams";
+export * from "./getRecentFlagsParams";
 export * from "./healthStatus";
+export * from "./riskTrendPoint";
+export * from "./scamTypeCount";
+export * from "./simulateRequest";
+export * from "./simulateRequestScenarioType";
+export * from "./simulationResult";

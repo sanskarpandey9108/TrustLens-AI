@@ -1,0 +1,199 @@
+Build a production-quality AI web application called **“TRUSTLENS AI – Real-Time Scam & Trust Intelligence Platform”**.
+
+This is a hackathon-grade project focused on solving the problem of **Trust, Scams, and Consumer Protection in India**, especially related to UPI fraud, fake job offers, scam messages, and malicious websites.
+
+The application must be visually premium, highly interactive, and fully functional as a working prototype.
+
+---
+
+## 🎯 CORE OBJECTIVE
+
+Create a real-time AI-powered system that allows users to input any suspicious entity (message, phone number, UPI ID, job offer text, or website URL) and receive:
+
+* Trust Score (0–100)
+* Risk Level (Low / Medium / High)
+* AI-generated explanation
+* Recommended action
+
+---
+
+## 🧩 CORE FEATURES (MANDATORY)
+
+### 1. Multi-Input Analysis System
+
+Provide a tab-based input interface with:
+
+* Message Scanner
+* Phone Number Checker
+* UPI ID Checker
+* Website URL Analyzer
+* Job Offer Analyzer
+
+Each should accept input and send it to backend AI analysis.
+
+---
+
+### 2. AI Trust Engine (Backend Logic)
+
+Use an LLM API to:
+
+* Detect scam patterns (urgency, impersonation, payment requests, unrealistic offers)
+* Generate:
+
+  * Trust Score (0–100)
+  * Risk Level
+  * Key Risk Indicators (bullet points)
+  * Simple Explanation
+  * Recommended Action
+
+---
+
+### 3. Live Scam Simulation Mode (HIGH PRIORITY)
+
+Create a “Simulate Scam” button:
+
+* Display a fake scam message
+* Animate real-time AI analysis
+* Highlight suspicious phrases dynamically
+* Show instant risk result
+
+---
+
+### 4. Trust Intelligence Dashboard
+
+Display mock but realistic data:
+
+* Number of scams detected today
+* Most common scam types
+* Risk distribution chart
+* Recent flagged examples
+
+---
+
+### 5. Explainable AI Panel
+
+After every result, show:
+
+* “Why this score was given”
+* Clear reasoning in simple terms
+
+---
+
+## 🎨 UI/UX REQUIREMENTS (VERY IMPORTANT)
+
+### Design Style:
+
+* Premium futuristic UI
+* Color scheme: Deep Purple + White + Neon accents
+* Clean, minimal but powerful layout
+
+### Sections:
+
+* Hero Section with headline and CTA
+* Input Panel (center focus)
+* Results Panel (dynamic cards)
+* Dashboard Section
+* Simulation Section
+
+---
+
+## 🌌 3D & ANIMATION (CONTROLLED, NOT HEAVY)
+
+Add LIGHTWEIGHT 3D elements using Three.js or similar:
+
+* Animated floating particles or network nodes in background
+* Subtle parallax effect
+* Smooth transitions and hover animations
+
+DO NOT overload with heavy 3D models.
+
+Performance must remain smooth.
+
+---
+
+## ⚙️ TECH STACK
+
+Frontend:
+
+* HTML, Tailwind CSS, JavaScript
+
+Backend:
+
+* Python (Flask or FastAPI)
+
+AI Integration:
+
+* Use LLM API for analysis (modular function)
+
+---
+
+## 🔌 BACKEND STRUCTURE
+
+Create API endpoint:
+POST /analyze
+
+Input:
+
+* type (message / phone / upi / url / job)
+* content (user input)
+
+Output (JSON):
+
+* trust_score
+* risk_level
+* indicators
+* explanation
+* recommendation
+
+---
+
+## 🧠 AI PROMPT ENGINE (CRITICAL)
+
+Use structured prompt:
+
+“You are an AI fraud detection system trained on Indian scam patterns.
+Analyze the input and return:
+
+1. Trust Score (0–100)
+2. Risk Level
+3. Key Risk Indicators
+4. Explanation
+5. Recommended Action
+
+Focus on:
+
+* urgency language
+* payment requests
+* impersonation
+* suspicious domains
+* unrealistic offers”
+
+---
+
+## ⚡ PERFORMANCE RULES
+
+* App must load fast
+* All features must WORK
+* No broken UI or dead buttons
+* Prioritize functionality over visual overload
+
+---
+
+## 🧪 DEMO-READY BEHAVIOR
+
+* Preload example scam inputs
+* Show instant results
+* Smooth animations for demo impact
+
+---
+
+## 🏁 FINAL GOAL
+
+The app should feel like a real startup product that:
+
+* Solves a major real-world problem
+* Is easy to use
+* Looks premium
+* Works flawlessly in a live demo
+
+Avoid unnecessary complexity. Focus on clarity, speed, and impact.
